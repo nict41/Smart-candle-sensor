@@ -1,5 +1,9 @@
 # Design: Zigbee Candle Flame Sensor
 
+> [!IMPORTANT]
+> This design has not been built yet. Figures come from datasheets and simulation,
+> not from measurements.
+
 ## 1. Goal
 
 A small, USB-powered Zigbee device that sits near a candle and reports to the

@@ -1,13 +1,41 @@
-# Smart Candle Sensor 🕯️
+# Smart Candle Sensor
 
-A DIY **Zigbee 3.0** sensor that watches a candle and tells your smart home
-whether it is **lit** or **out**. Use it to get alerts when a candle is left
-burning while nobody is home, at bedtime, or for too long.
+A design for a DIY Zigbee 3.0 sensor that watches a candle and tells your smart
+home whether it is lit or out, so you can get an alert when one is left burning
+at bedtime, for too long, or while nobody is home.
 
-> ⚠️ A convenience/reminder device, **not** a certified fire-safety product.
-> Never leave candles unattended, and keep your smoke alarms working.
+> [!IMPORTANT]
+> **This is a design that has not been built yet.** The flame detection has been
+> tested only on a computer, with simulated signals. The circuit, the Zigbee
+> firmware and the pairing steps have not been tried on real hardware, so expect
+> to adjust things if you build one.
+
+> [!WARNING]
+> This is a reminder, not a fire-safety device. Never leave candles unattended,
+> and keep your smoke alarms working.
+
+## Project status
+
+| Part | Status |
+|---|---|
+| Design and parts list | Done |
+| Flame detection | Passes its [tests](#test-the-flame-detection) with simulated candles, sunlight and lamps |
+| Circuit | Not built |
+| Zigbee firmware | Written, not tried on a board |
+| ZHA and Zigbee2MQTT | Not tested |
+| Enclosure | Not designed |
 
 ## How it works
+
+```mermaid
+flowchart LR
+  C([Candle]) -- near-infrared light --> P[Phototransistor<br>and filter]
+  C -. heat .-> T[IR thermometer<br>optional]
+  P --> E[ESP32-C6<br>flame detection]
+  T -.-> E
+  E -- Zigbee 3.0 --> Z[ZHA or<br>Zigbee2MQTT]
+  Z --> H[Home Assistant]
+```
 
 - A **near-IR phototransistor** (with daylight filter) watches the flame. The
   firmware looks for both **brightness** and the characteristic **0.3–15 Hz
@@ -15,29 +43,14 @@ burning while nobody is home, at bedtime, or for too long.
 - An optional **MLX90614 IR thermometer** measures the flame / jar glass
   temperature as a second opinion (any 2 of 3 signals ⇒ lit).
 - An **ESP32-C6** reports the state over Zigbee as standard clusters, so it
-  works with **ZHA** out of the box and with **Zigbee2MQTT** via an external
-  converter. USB-powered, it also acts as a Zigbee router.
+  should work with **ZHA** directly and with **Zigbee2MQTT** through an external
+  converter. It runs from USB power and also acts as a Zigbee router.
 
 Full rationale, algorithm and alternatives: **[docs/design.md](docs/design.md)**.
 
-## Repository layout
+## Building one
 
-```
-docs/design.md                         Design document
-hardware/bom.csv                       Bill of materials
-hardware/wiring.md                     Schematic, pinout, mounting
-firmware/candle_sensor/                Arduino sketch (ESP32-C6)
-  candle_sensor.ino                    Zigbee device + sampling loop
-  FlameDetector.h                      Detection algorithm (portable)
-  config.h                             Pins, timings, options
-firmware/test/                         Host unit tests for FlameDetector
-integrations/zigbee2mqtt/              Z2M external converter
-integrations/home-assistant/           Example automations
-```
-
-## Build it
-
-### Hardware (≈ US$15–25)
+### Hardware (about US$15–25)
 
 | Part | Example |
 |---|---|
@@ -67,13 +80,15 @@ arduino-cli compile --upload -p /dev/ttyACM0 \
   firmware/candle_sensor
 ```
 
-### Algorithm tests (no hardware needed)
+### Test the flame detection
+
+No hardware needed, only a C++ compiler:
 
 ```sh
 make -C firmware/test
 ```
 
-### Pair & calibrate
+### Pair and calibrate
 
 1. Enable pairing in ZHA / Zigbee2MQTT, then power the sensor. The LED blinks
    while joining.
@@ -97,6 +112,27 @@ Zigbee2MQTT: copy `integrations/zigbee2mqtt/candle_sensor.mjs` into your Z2M
 
 Home Assistant automation examples:
 [integrations/home-assistant/automations.yaml](integrations/home-assistant/automations.yaml).
+
+## Repository layout
+
+```
+docs/design.md                         Design document
+hardware/bom.csv                       Bill of materials
+hardware/wiring.md                     Schematic, pinout, mounting
+firmware/candle_sensor/                Arduino sketch (ESP32-C6)
+  candle_sensor.ino                    Zigbee device + sampling loop
+  FlameDetector.h                      Detection algorithm (portable)
+  config.h                             Pins, timings, options
+firmware/test/                         Host unit tests for FlameDetector
+integrations/zigbee2mqtt/              Z2M external converter
+integrations/home-assistant/           Example automations
+```
+
+## Contributing
+
+If you build one, please [open an issue](https://github.com/nict41/Smart-candle-sensor/issues)
+and say how it went. Readings from a real candle, taken with `DEBUG_CSV 1`, would
+help most.
 
 ## License
 
