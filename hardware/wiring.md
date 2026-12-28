@@ -2,6 +2,9 @@
 
 Target board: **Seeed Studio XIAO ESP32C6**. Everything runs from the board's 3V3 pin.
 
+> [!IMPORTANT]
+> This circuit has not been built yet. Check each step with a meter as you go.
+
 ## Schematic
 
 ```
