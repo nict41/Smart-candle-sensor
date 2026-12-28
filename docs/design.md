@@ -43,7 +43,7 @@ robust detection.
 
 ## 3. System architecture
 
-```
+```text
  ┌──────────────┐  near-IR   ┌───────────────┐  analog  ┌──────────────────────────┐
  │   Candle     │ ─────────▶ │ TEFT4300 + RC │ ───────▶ │ ESP32-C6 (XIAO)          │
  │   flame      │            │ filter 16 Hz  │  200 Hz  │                          │

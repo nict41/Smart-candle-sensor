@@ -115,7 +115,7 @@ Home Assistant automation examples:
 
 ## Repository layout
 
-```
+```text
 docs/design.md                         Design document
 hardware/bom.csv                       Bill of materials
 hardware/wiring.md                     Schematic, pinout, mounting
