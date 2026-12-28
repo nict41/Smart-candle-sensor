@@ -97,3 +97,7 @@ Zigbee2MQTT: copy `integrations/zigbee2mqtt/candle_sensor.mjs` into your Z2M
 
 Home Assistant automation examples:
 [integrations/home-assistant/automations.yaml](integrations/home-assistant/automations.yaml).
+
+## License
+
+[MIT](LICENSE)
