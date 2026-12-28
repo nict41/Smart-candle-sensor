@@ -7,7 +7,7 @@ Target board: **Seeed Studio XIAO ESP32C6**. Everything runs from the board's 3V
 
 ## Schematic
 
-```
+```text
  3V3 ──┬────────────────┬───────────────────────── MLX90614 VIN
        │                │
    C2 ═╪═ 100nF         │ C (collector)
