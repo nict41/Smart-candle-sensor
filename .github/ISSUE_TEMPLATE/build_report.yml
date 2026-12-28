@@ -1,0 +1,36 @@
+name: Build report
+description: You built the sensor, or part of it
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Nobody has built this design yet, so any result helps, including failures.
+
+  - type: textarea
+    id: parts
+    attributes:
+      label: Parts used
+      description: Anything that differs from the parts list.
+    validations:
+      required: true
+
+  - type: input
+    id: hub
+    attributes:
+      label: Zigbee setup
+      placeholder: "ZHA or Zigbee2MQTT, and the coordinator"
+
+  - type: textarea
+    id: result
+    attributes:
+      label: What worked, and what did not?
+    validations:
+      required: true
+
+  - type: textarea
+    id: csv
+    attributes:
+      label: Readings
+      description: Output with `DEBUG_CSV 1`, ideally with the candle lit and unlit.
+      render: text
