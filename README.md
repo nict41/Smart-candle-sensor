@@ -162,7 +162,8 @@ integrations/home-assistant/           Example automations
 
 If you build one, please [open an issue](https://github.com/nict41/Smart-candle-sensor/issues)
 and say how it went. Readings from a real candle, taken with `DEBUG_CSV 1`, would
-help most.
+help most. [CONTRIBUTING.md](CONTRIBUTING.md) lists what to include, and how to test
+firmware changes.
 
 ## License
 
