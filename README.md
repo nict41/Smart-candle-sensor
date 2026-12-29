@@ -14,6 +14,16 @@ at bedtime, for too long, or while nobody is home.
 > This is a reminder, not a fire-safety device. Never leave candles unattended,
 > and keep your smoke alarms working.
 
+## Contents
+
+- [Project status](#project-status)
+- [How it works](#how-it-works)
+- [Building one](#building-one)
+- [Exposed entities](#exposed-entities)
+- [Troubleshooting](#troubleshooting)
+- [Repository layout](#repository-layout)
+- [Contributing](#contributing)
+
 ## Project status
 
 | Part | Status |
@@ -97,7 +107,8 @@ make -C firmware/test
 3. Light the candle — within a few seconds the LED turns on and the
    *flame* entity turns **on**.
 
-Hold BOOT > 8 s to leave the network.
+Hold BOOT for more than 8 s to leave the network. The button works only once the
+sensor has joined, not while it is still searching.
 
 ## Exposed entities
 
@@ -112,6 +123,25 @@ Zigbee2MQTT: copy `integrations/zigbee2mqtt/candle_sensor.mjs` into your Z2M
 
 Home Assistant automation examples:
 [integrations/home-assistant/automations.yaml](integrations/home-assistant/automations.yaml).
+
+## Troubleshooting
+
+Nobody has built one yet, so these come from reading the firmware.
+
+**The LED keeps blinking.** The sensor is still looking for a network. Check that
+pairing is on, that the coordinator is in range, and that you uploaded with the
+**Zigbee ZCZR** mode and partition scheme.
+
+**It never says the candle is lit.** Set `DEBUG_CSV 1` in `config.h`, upload again
+and open the Serial Plotter. If the level hardly moves when you light the candle,
+move the sensor closer or use a larger R1; see
+[Choosing R1](hardware/wiring.md#choosing-r1).
+
+**It says lit when there is no candle.** Store the dark baseline again with the
+candle out and the room as it usually is.
+
+**There is no temperature.** The thermometer is optional. If one is fitted, check
+its SDA and SCL wires and that `USE_MLX90614` is `1`.
 
 ## Repository layout
 
