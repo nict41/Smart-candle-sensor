@@ -4,6 +4,15 @@
 > This design has not been built yet. Figures come from datasheets and simulation,
 > not from measurements.
 
+1. [Goal](#1-goal)
+2. [Sensing options considered](#2-sensing-options-considered)
+3. [System architecture](#3-system-architecture)
+4. [Detection algorithm](#4-detection-algorithm)
+5. [Zigbee interface](#5-zigbee-interface)
+6. [User interface](#6-user-interface)
+7. [Calibration and tuning](#7-calibration-and-tuning)
+8. [Future improvements](#8-future-improvements)
+
 ## 1. Goal
 
 A small, USB-powered Zigbee device that sits near a candle and reports to the
@@ -22,7 +31,8 @@ about candles left burning (nobody home, bedtime, burning too long).
 | R6 | Standard Zigbee 3.0, works with ZHA and Zigbee2MQTT | Required |
 | R7 | Cheap, hobbyist-buildable | < US$25 in parts |
 
-> ⚠️ **This is a convenience/reminder device, not a certified fire-safety
+> [!WARNING]
+> **This is a convenience/reminder device, not a certified fire-safety
 > product.** It does not replace a smoke alarm or never leaving candles
 > unattended.
 
@@ -30,12 +40,12 @@ about candles left burning (nobody home, bedtime, burning too long).
 
 | Method | How it works | Pros | Cons | Verdict |
 |---|---|---|---|---|
-| Visible light sensor (LDR/BH1750) | Brightness | Cheap | Fooled by any room light | ✗ |
-| **Near-IR phototransistor + flicker analysis** | Flames emit strongly at 800–1100 nm and flicker at 1–15 Hz | Cheap, fast, sees through jar glass | Bright IR sources (sun) raise level | ✓ Primary |
-| **Thermopile IR thermometer (MLX90614-DCI)** | Measures temperature of flame / jar glass | Ignores light entirely; very robust against sun/lamps | Slower; glass blocks long-wave IR (measures the *glass*, which is fine) | ✓ Secondary (optional) |
-| UV flame sensor (UVTron R9533) | Detects 185–260 nm UV | Very selective | ~US$50+, needs HV driver; candles emit little UV | ✗ |
-| Thermistor above flame | Hot air | Trivial | Must sit in the plume: fire risk, melts | ✗ |
-| Camera + ML | Vision | Very flexible | Overkill, power, privacy, not Zigbee-friendly | ✗ |
+| Visible light sensor (LDR/BH1750) | Brightness | Cheap | Fooled by any room light | No |
+| **Near-IR phototransistor + flicker analysis** | Flames emit strongly at 800–1100 nm and flicker at 1–15 Hz | Cheap, fast, sees through jar glass | Bright IR sources (sun) raise level | **Primary** |
+| **Thermopile IR thermometer (MLX90614-DCI)** | Measures temperature of flame / jar glass | Ignores light entirely; very robust against sun/lamps | Slower; glass blocks long-wave IR (measures the *glass*, which is fine) | **Secondary** (optional) |
+| UV flame sensor (UVTron R9533) | Detects 185–260 nm UV | Very selective | ~US$50+, needs HV driver; candles emit little UV | No |
+| Thermistor above flame | Hot air | Trivial | Must sit in the plume: fire risk, melts | No |
+| Camera + ML | Vision | Very flexible | Overkill, power, privacy, not Zigbee-friendly | No |
 
 **Chosen:** near-IR phototransistor (primary) + optional MLX90614 thermopile
 (confirmation). The two fail in *different* ways, so combining them gives
@@ -43,14 +53,16 @@ robust detection.
 
 ## 3. System architecture
 
-```text
- ┌──────────────┐  near-IR   ┌───────────────┐  analog  ┌──────────────────────────┐
- │   Candle     │ ─────────▶ │ TEFT4300 + RC │ ───────▶ │ ESP32-C6 (XIAO)          │
- │   flame      │            │ filter 16 Hz  │  200 Hz  │                          │
- │              │  thermal   ┌───────────────┐   I²C    │  FlameDetector           │   Zigbee 3.0
- │              │ ─────────▶ │ MLX90614-DCI  │ ───────▶ │   level / flicker /      │ ─────────────▶ Coordinator
- └──────────────┘            └───────────────┘   2 Hz   │   thermal → vote → debounce │  (router)    (ZHA / Z2M)
-                                                        └──────────────────────────┘
+```mermaid
+flowchart LR
+  C([Candle flame]) -- near-infrared --> P["TEFT4300 and RC filter<br>16 Hz low-pass"]
+  C -. heat .-> T["MLX90614-DCI<br>optional"]
+  P -- "analogue, 200 Hz" --> D
+  T -. "I²C, 2 Hz" .-> D
+  subgraph X["ESP32-C6 (XIAO), Zigbee router"]
+    D["Flame detector<br>level, flicker, thermal"] --> V["Vote, then hold time"]
+  end
+  V -- Zigbee 3.0 --> Z["Coordinator<br>ZHA or Zigbee2MQTT"]
 ```
 
 ### Why ESP32-C6?
@@ -152,10 +164,12 @@ Standard clusters mean **ZHA** exposes them automatically. For
 |---|---|
 | Power on, not paired | LED blinks slowly while searching; put coordinator in pairing mode |
 | LED solid on | Candle detected as lit |
-| Hold BOOT 1–5 s (candle **unlit**) | Stores current reading as dark baseline; LED blinks 3× |
+| Hold BOOT 1–8 s (candle **unlit**) | Stores current reading as dark baseline; LED blinks 3× |
 | Hold BOOT > 8 s | Leaves the Zigbee network (factory reset) and reboots |
 
-## 7. Calibration & tuning
+The button is read only after the sensor has joined a network.
+
+## 7. Calibration and tuning
 
 1. Mount the sensor in its final position, candle unlit, normal room lighting.
 2. Hold BOOT for ~2 s to store the dark baseline.

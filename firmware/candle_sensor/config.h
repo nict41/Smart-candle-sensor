@@ -28,7 +28,7 @@
 #define HEARTBEAT_REPORT_MS 300000 // re-send lit state even if unchanged
 
 // ---- Button ----------------------------------------------------------------
-#define CALIBRATE_PRESS_MS 1000    // hold 1-5 s: store dark baseline
+#define CALIBRATE_PRESS_MS 1000    // hold 1-8 s: store dark baseline
 #define FACTORY_RESET_PRESS_MS 8000 // hold >8 s: leave network
 
 // ---- Debug -----------------------------------------------------------------
